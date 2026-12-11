@@ -43,6 +43,31 @@ We used torchvision’s ImageNet-1K pretrained DenseNet-121 and ResNet-18. In a 
 | Original head → study head | 1,024 → 1,000 replaced by 1,024 → 3 | 512 → 1,000 replaced by 512 → 3 |
 | Fine-tuning | All layers updated | All layers updated |
 
+<details>
+<summary>Detailed architecture configuration (Table II of our report)</summary>
+
+Both models receive 224 × 224 RGB images. The table shows the original backbone operations and the output size at each stage, followed by our replacement classifier.
+
+| Stage | DenseNet-121 (H, B) | ResNet-18 (A) |
+|---|---|---|
+| Input | 224 × 224 × 3 | 224 × 224 × 3 |
+| Stem convolution | 7 × 7, 64; stride 2 → 112 × 112 × 64 | 7 × 7, 64; stride 2 → 112 × 112 × 64 |
+| Max pooling | 3 × 3; stride 2 → 56 × 56 × 64 | 3 × 3; stride 2 → 56 × 56 × 64 |
+| Stage 1 | [1 × 1, 128; 3 × 3, 32] × 6 → 56 × 56 × 256 | [3 × 3, 64; 3 × 3, 64] × 2 → 56 × 56 × 64 |
+| Transition 1 | 1 × 1, 128; 2 × 2 avg. pool, stride 2 → 28 × 28 × 128 | — |
+| Stage 2 | [1 × 1, 128; 3 × 3, 32] × 12 → 28 × 28 × 512 | [3 × 3, 128; 3 × 3, 128] × 2 → 28 × 28 × 128 |
+| Transition 2 | 1 × 1, 256; 2 × 2 avg. pool, stride 2 → 14 × 14 × 256 | — |
+| Stage 3 | [1 × 1, 128; 3 × 3, 32] × 24 → 14 × 14 × 1,024 | [3 × 3, 256; 3 × 3, 256] × 2 → 14 × 14 × 256 |
+| Transition 3 | 1 × 1, 512; 2 × 2 avg. pool, stride 2 → 7 × 7 × 512 | — |
+| Stage 4 | [1 × 1, 128; 3 × 3, 32] × 16 → 7 × 7 × 1,024 | [3 × 3, 512; 3 × 3, 512] × 2 → 7 × 7 × 512 |
+| Global average pooling | Final BN, ReLU and pooling → 1,024 features | Global average pooling → 512 features |
+| Original classifier | Linear: 1,024 → 1,000 logits | Linear: 512 → 1,000 logits |
+| **Adapted classifier** | **Linear: 1,024 → 3 logits** | **Linear: 512 → 3 logits** |
+
+Output sizes are height × width × channels. Brackets indicate repeated dense layers or residual blocks, and convolution entries specify kernel size and output channels. Both stems use batch normalization (BN) and ReLU. DenseNet uses growth rate 32 and compression 0.5. ResNet downsamples in the first block of stages 2–4 using stride 2 in the first convolution and a 1 × 1 stride-2 shortcut projection with BN. All backbone weights were fine-tuned.
+
+</details>
+
 The original papers illustrate a dense block in Huang et al., Figure 1, and a residual block in He et al., Figure 2. [DenseNet, CVPR 2017](https://openaccess.thecvf.com/content_cvpr_2017/html/Huang_Densely_Connected_Convolutional_CVPR_2017_paper.html) · [ResNet, CVPR 2016](https://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html)
 
 ![Two pretrained backbones feed replacement three-output heads, followed by a three-class or binary decision](figures/report_04_adapted_classification_pipeline.png)
