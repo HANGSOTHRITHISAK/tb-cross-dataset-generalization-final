@@ -1,0 +1,61 @@
+# Frozen A/B exploratory follow-up. Execution requires separate authorization.
+external_assignments: data/manifests/exploratory_external_split.csv
+tbx11k:
+  manifest: data/manifests/tbx11k.csv
+  assignments: data/manifests/tbx11k_split.csv
+  summary: data/audit/tbx11k_split_summary.json
+  split_sha256: 4638fb21c180a3e05231d9ff682319bf4ddf36bf2b24643fa43e20776ddabf4e
+experiment:
+  seed: 42
+  max_epochs: 1
+  patience: 3
+  batch_size: 2
+  image_size: 224
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  precision: fp32
+  optimizer: adamw
+  loss: unweighted_cross_entropy
+  scheduler: none
+  augmentation: train_affine_5_degrees_translate_0.02_no_flip
+  normalization: fixed_imagenet_rgb
+  selection: validation_macro_f1_lower_loss_earlier_epoch
+  num_threads: 2
+  num_workers: 0
+threshold:
+  development: tbx11k_validation_only
+  target_precision: 0.8
+  rule: maximum_recall_then_minimum_fp_then_highest_threshold
+runs:
+  A:
+    architecture: imagenet_resnet18_3class
+    training_sources: tbx11k
+  B:
+    architecture: imagenet_densenet121_3class
+    training_sources: mixed
+imagenet_weight_sha256:
+  imagenet_densenet121_3class: a639ec97d7c33b07ae66f0b5fb7d0192f95a3b11b7576c66c0126c2a727c4395
+  imagenet_resnet18_3class: f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec
+# Canonical LF identities for text metadata. Historical raw bytes stay intact.
+input_sha256:
+  configs/m3b.yaml: 3a3353dcc82c6a9db2672e6a186a5ae9462c0481439e8f52fc8077f949847827
+  data/manifests/tbx11k.csv: 85e6e6fe4a56ac8b7abeb29a68ac2a256ba1cc46164fd8dd6f1ab6f5187437cd
+  data/manifests/tbx11k_split.csv: e4e69370c933f2b12b4b00df62b43ee5b7dee31e415ad67c75adfc84926c2227
+  data/audit/tbx11k_split_summary.json: 67a761184cf19691c5ca116c6a1e05b260c48218b02b84b63a139bb16c460354
+  data/manifests/shenzhen.csv: fbfad7322038d7c64d2b64d94ec71ba9a54e14d8ed772f65457545e5749208c2
+  data/manifests/montgomery.csv: 43fc7f1c627d85ca347dad8faef201274224d54c41595c8e20919c412ee37670
+  data/manifests/exploratory_external_split.csv: 08233659e330f9e8a1040e2b2072698a814b20bd8c0d32b66dbf1717031aa5a4
+  data/audit/tbx11k_overlap_review.csv: 0e4dc8d0bf3274007482b919feb345bc7b45fb4bb439b74f49029d8946216b15
+  data/audit/cross_dataset_near_duplicates.csv: fd1fbb4d6e99ba5cea703ad1d94cf185042eeb3e6fc681763b71ba71ca55c2c0
+  data/audit/shenzhen_audit.json: 994d5f95c8e64450f8fe121fbc8847932a36ddcff4fe3b1f7c351ff95cadb3cb
+  data/audit/montgomery_audit.json: 9785989bc1b4066672de878aca9b89e5748929a58c8a6d23b30e95b9b00e5583
+historical_reference:
+  threshold: 0.7812682332673001
+  predictions:
+    tbx11k_test: results/ain320-generalization-primary/tbx11k_internal-predictions.csv
+    shenzhen_test: results/ain320-generalization-primary/shenzhen-predictions.csv
+    montgomery_test: results/ain320-generalization-primary/montgomery-predictions.csv
+  sha256:
+    tbx11k_test: 60b54d4a0672131f9cd87c878995fe5e96435e784d72d25b71bd9c380001c9a1
+    shenzhen_test: a74baf98e8ab5c88946172f5c469eb555390605979573fd6cddcd98078f0b762
+    montgomery_test: 6f3bf50e2ce0627989498668ab438f62f14fe8e5c849f49582bd6feb3b127ff6

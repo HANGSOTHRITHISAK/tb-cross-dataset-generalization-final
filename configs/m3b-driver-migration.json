@@ -1,0 +1,7 @@
+{
+  "approval": "Research HQ 2026-10-30 controlled NVIDIA driver migration",
+  "target_source_sha256": {
+    "src/training/driver_migration.py": "8086959c5bdd0528291d3c6dc10ca9390aa2f1c8bdf0f157fc1d434c569845cc",
+    "src/training/smoke.py": "cb0eed3c30348623ffb9d79633d8f6ad4965ab07961bd9d7f99e90f27394f396"
+  }
+}

@@ -1,0 +1,26 @@
+# Core scientific stack
+numpy
+pandas
+scikit-learn
+scipy
+
+# Deep learning / computer vision
+torch
+torchvision
+
+# Image processing
+Pillow
+opencv-python
+
+# Evaluation / visualization
+matplotlib
+
+# Experiment utilities
+PyYAML
+tqdm
+
+# Development / notebooks
+jupyter
+ipykernel
+pytest
+ruff

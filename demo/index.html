@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chest X-ray classification · AIN 320</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<!-- The controls select a held-out case, model and training epoch. -->
+<body>
+<header><div class="wrap flex">
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AUPP <span class="course">AIN 320 &nbsp; / &nbsp; Computer Vision</span></div>
+<div class="switch" id="modes"><button id="recorded" aria-pressed="true">Recorded results</button><button id="live" aria-pressed="false">Live inference</button></div>
+</div></header>
+<main class="wrap">
+<div class="flex intro"><div><h1>Chest X-ray classification</h1><p>Cross-dataset generalization for tuberculosis detection</p></div>
+<button id="compare" aria-pressed="false">Compare all models</button></div>
+<div id="presets" aria-label="Report examples"></div>
+<div id="notice" role="status">Loading verified results…</div>
+<section class="grid">
+<article class="imageCard">
+<div class="picker"><label>Dataset<select id="site" aria-label="Dataset"></select></label><label>Held-out image<select id="sample" aria-label="Held-out image"></select></label></div>
+<div id="uploadArea"><button id="browse" type="button">Upload image</button> <span id="uploadHint">or drop PNG / JPEG here · live backend · 16 MiB max</span><input id="file" type="file" accept="image/png,image/jpeg,.jpg,.jpeg,.png" hidden></div>
+<div class="film"><img id="scan" alt="Selected chest radiograph"><span id="missing" hidden>Image unavailable. Obtain the source dataset to view this case.</span></div>
+<div class="reference"><span>Reference label</span><strong id="reference"></strong></div>
+</article>
+<article class="output">
+<div class="controls"><h3 id="comparisonTitle" hidden>Model comparison</h3><label id="modelLabel">Trained model<select id="model">
+<option value="H">H · DenseNet-121 — TBX11K</option><option value="A">A · ResNet-18 — TBX11K</option><option selected value="B">B · DenseNet-121 — Pooled</option></select></label>
+<label>Epoch<span class="switch" id="epochs"><button aria-pressed="false" data-ep="1">1</button><button aria-pressed="true" data-ep="3">3</button></span></label></div>
+<div id="result" aria-live="polite"></div>
+</article></section>
+<footer class="flex"><span>Research prototype only. Not intended for clinical diagnosis.</span><span>Softmax scores are uncalibrated. External TB labels indicate TB-consistent findings.</span></footer>
+</main>
+<script src="app.js"></script>
+</body></html>

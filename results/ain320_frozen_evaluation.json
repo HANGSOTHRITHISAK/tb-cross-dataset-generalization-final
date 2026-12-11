@@ -1,0 +1,61 @@
+{
+  "checkpoint": "results/m3b-io-recovery/epoch-01-boundary-final/best.pt",
+  "checkpoint_sha256": "028bd22dfabd72f4313c7c7024f8025e69bba39a3582aa12638e47505490d14a",
+  "checkpoint_epoch": 1,
+  "threshold": 0.7812682332673001,
+  "decision_rule": "TB if score >= threshold",
+  "score": "CPU float64 softmax(logits, dim=1)[:, 2] from CUDA FP32 logits",
+  "class_order": [
+    "Healthy",
+    "Sick non-TB",
+    "TB"
+  ],
+  "binary_order": [
+    "non-TB",
+    "TB"
+  ],
+  "baseline_config": "configs/m3b.yaml",
+  "protocol": "docs/experimental-protocol.md",
+  "protocol_sha256": "2b732867ea12ef8043fcfd22c3921cc92ceef4c7cf1dcb7aff689de4c172c384",
+  "development_evidence": {
+    "directory": "results/m3b-precision-recall-2026-11-11",
+    "metrics_sha256": "7ee0dd40a40d6b67034a590f842963e694c209a9322a2894409a4ac22da4be7c",
+    "receipt_sha256": "6f28e2d60fbc7747b69e1f2afb20ecbd1f310eac38e2011d407868dec7f66e0e"
+  },
+  "datasets": {
+    "tbx11k_internal": {
+      "partition": "internal_test",
+      "class_counts": [
+        570,
+        548,
+        120
+      ],
+      "label_space": "tbx11k_internal_3class"
+    },
+    "shenzhen": {
+      "partition": "external_test",
+      "class_counts": [
+        326,
+        336
+      ],
+      "label_space": "canonical_binary",
+      "manifest": "data/manifests/shenzhen.csv",
+      "sha256": "6d8fead3b9e42ee76080d1c0a61ce21faf6b3269036fe977d0e7e5994c2063e0"
+    },
+    "montgomery": {
+      "partition": "external_test",
+      "class_counts": [
+        80,
+        58
+      ],
+      "label_space": "canonical_binary",
+      "manifest": "data/manifests/montgomery.csv",
+      "sha256": "e08c82b53e0d55103bec6dcf5da28450c33ae885ed44b57e9814a61382c579a1"
+    }
+  },
+  "gpu": {
+    "hard_timeout_seconds": 1800,
+    "stop_temperature_c": 80,
+    "max_cuda_reserved_mib": 5120
+  }
+}

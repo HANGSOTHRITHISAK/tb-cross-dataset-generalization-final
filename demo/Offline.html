@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chest X-ray classification · AIN 320</title>
+<link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}
+/* Shared colors keep recorded and live views visually consistent. */
+:root{--blue:#2d529f;--ink:#182841;--muted:#556780;--line:#d8e0eb;--soft:#f0f4fa;--green:#136444;--red:#a53537}
+body{margin:0;color:var(--ink);background:#f5f7fb;font:17px/1.4 "Segoe UI",Arial,sans-serif}
+.wrap{width:min(1490px,93%);margin:auto}
+.flex,.brand,.reference,.controls,.picker,.barLabel,.meta{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{background:white;border-bottom:1px solid var(--line);padding:15px 0}
+.brand{font-weight:750;font-size:23px;color:var(--blue);gap:12px}
+.mark{display:flex;align-items:end;gap:3px;height:27px;transform:skew(-17deg);margin:0 5px}
+.mark i{display:block;width:7px;height:100%;background:var(--blue)}
+.mark i:first-child{height:52%}.mark i:last-child{height:76%}
+.course{border-left:1px solid var(--line);padding-left:18px;margin-left:6px;font-size:16px;color:var(--muted);font-weight:500}
+button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #c6d1e1;border-radius:8px;padding:10px 14px;transition:background .12s}
+button{font-weight:600}button:hover,select:hover{border-color:var(--blue);background:#f3f7ff}
+button:focus-visible,select:focus-visible{outline:3px solid #82a6ea}
+button:disabled{cursor:default;color:#8190a4}
+.switch{display:flex;border-radius:10px;padding:4px;background:#edf1f7;font-size:16px}
+.switch button{border:0;background:transparent;padding:8px 20px;color:var(--muted)}
+.switch button[aria-pressed=true],#compare[aria-pressed=true]{background:var(--blue);color:white}
+.intro{margin:24px 0 22px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,2.25vw,41px);line-height:1.15;letter-spacing:-1.2px}
+.intro p{color:var(--muted);margin-top:6px;font-size:19px}
+#compare{color:var(--blue);border-color:#a7badd;padding:12px 21px}
+#compare:before{content:"⇄";font-size:21px;line-height:1;margin-right:10px}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+#presets button{display:flex;align-items:center;text-align:left;gap:16px;border-radius:12px;padding:11px 15px;font-size:18px}
+#presets img{width:60px;height:60px;object-fit:contain;border-radius:5px;background:#10151c}
+#presets small{display:block;font-weight:500;color:var(--muted);font-size:15px;margin-top:2px}
+#presets button[aria-pressed=true]{background:#ebf1ff;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:#224894}
+.grid{display:grid;grid-template-columns:1fr 1.06fr;gap:20px}
+article{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0;box-shadow:0 3px 9px #19345206}
+.imageCard{display:flex;flex-direction:column}
+label{display:block;color:var(--muted);font-weight:600;font-size:15px;min-width:0}
+select{display:block;width:100%;font-size:17px;color:var(--ink);font-weight:500;margin-top:6px;text-overflow:ellipsis;height:46px}
+.picker{padding:17px 20px}.picker label:first-child{flex:2}.picker label:last-child{flex:3.5}
+.film{position:relative;flex:1;min-height:clamp(355px,44vh,545px);display:grid;place-items:center;background:#0c1119;color:white}
+#scan{position:absolute;width:100%;height:100%;object-fit:contain}
+.reference{padding:14px 22px;color:var(--muted);font-size:16px}.reference strong{color:var(--ink);text-align:right}
+.output{padding:18px 28px;display:flex;flex-direction:column}
+.controls{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.controls label:first-child{flex:1}.controls label:last-child{min-width:132px}
+#epochs{margin-top:6px;height:46px}#epochs button{flex:1;font-size:18px}
+.meta{color:var(--muted);font-size:15px;margin:16px 0}
+.source{color:var(--blue);font-weight:650}
+.decision{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.decision h2{font-size:36px;line-height:1.25;letter-spacing:-.8px}
+.eyebrow{color:var(--muted);font-size:16px;font-weight:550}
+.outcome{padding:7px 13px;font-size:16px;border-radius:7px;display:inline-block;font-weight:650;white-space:nowrap}
+.good{color:var(--green);background:#e7f6ee}.bad{color:var(--red);background:#fcecec}
+.barLabel{font-size:17px;font-variant-numeric:tabular-nums}
+.scale{position:relative;height:17px;background:#e4ebf6;border-radius:4px;margin:14px 0 7px}
+.scale span,.track span{display:block;height:100%;background:var(--blue);border-radius:inherit}
+.cut{position:absolute;height:33px;top:-8px;border-left:3px solid #17253a;box-shadow:-1px 0 white}
+.cut:before{content:"";position:absolute;top:-1px;left:-6px;border:5px solid transparent;border-top:6px solid #17253a}
+.ends{font-size:13px;color:var(--muted)}
+.rule{font-size:16px;margin-top:7px}
+.classes{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:18px}
+.classRow{display:grid;grid-template-columns:112px 1fr 79px;align-items:center;font-variant-numeric:tabular-nums;gap:8px;margin-top:12px;font-size:16px}
+.classRow b{text-align:right;font-weight:500}.classRow.winner,.winner b{color:var(--blue);font-weight:700}
+.track{height:10px;background:#edf1f7;border-radius:3px}.track span{background:#99add0}.winner .track span{background:var(--blue)}
+.argmax{font-size:16px;margin-top:16px;display:flex;justify-content:space-between;color:var(--muted)}.argmax strong{color:var(--ink)}
+footer{padding:16px 0;color:var(--muted);font-size:14px}
+#notice:not(:empty){padding:7px 18px;margin-bottom:8px;background:#fff4d9;border-radius:8px;color:#6a450c}
+.output:has(#modelLabel[hidden]) th,.output:has(#modelLabel[hidden]) td{padding-block:9px}
+table{border-collapse:collapse;width:100%;margin:9px 0 20px;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:12px 4px;border-bottom:1px solid var(--line)}
+th{font-size:14px;font-weight:600;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}
+td .outcome{font-size:15px;padding:5px 9px}.note{font-size:15px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-height:940px),(max-width:1300px){header{padding:8px 0}.intro{margin:14px 0}.intro p{font-size:16px}.wrap{width:95%}#presets{margin-bottom:12px}#presets img{height:45px;width:45px}#presets button{padding:8px 11px;gap:10px}.output,.picker{padding:12px 17px}.meta,.classRow,.argmax{margin-top:9px}.meta,.decision{margin-bottom:10px}.classes{margin-top:12px;padding-top:11px}.controls{padding-bottom:11px}.film{min-height:315px}.decision h2{font-size:30px}footer{font-size:13px;padding:10px 0}th,td{padding:8px 2px}}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}#presets{grid-template-columns:1fr 1fr}.course{display:none}.film{min-height:45vh}.flex{flex-wrap:wrap}.intro p{display:none}.controls,.picker{flex-wrap:wrap}.output{overflow:auto}.reference{flex-wrap:wrap}#presets button{font-size:15px}#presets img{display:none}}
+@media(min-width:1001px) and (max-height:980px){
+  .output:has(#modelLabel[hidden]) td,.output:has(#modelLabel[hidden]) th{padding:5px 3px}
+  .decision h2{font-size:28px}
+  table{margin:5px 0 12px}
+  .outcome,td .outcome{padding:3px 8px}
+  .controls{padding-bottom:8px}
+  .film{min-height:300px}
+  .meta,.note,.reference{font-size:14px}
+}
+@media(min-width:1001px) and (max-height:820px){
+  header{padding:5px 0}
+  .intro{margin:10px 0}.intro p{display:none}
+  .intro h1{font-size:27px}
+  #compare{padding:8px 14px}
+  #presets button{padding:6px 10px}
+  #presets img{height:40px;width:40px}
+  .reference{padding:8px 16px}
+  .controls select,.picker select,#epochs{height:38px;margin-top:3px;padding-block:4px}
+  .switch button{padding-block:4px}
+  .output,.picker{padding:9px 16px}
+  .classRow,.argmax,.meta,.rule{margin-top:6px}
+  .output:has(#modelLabel[hidden]) td,.output:has(#modelLabel[hidden]) th{padding:4px 2px}
+  table{font-size:15px;margin-bottom:8px}
+  .classes{padding-top:8px;margin-top:8px}
+  footer{padding:6px 0}
+}
+
+
+#uploadArea{display:flex;align-items:center;gap:12px;padding:6px 16px;border-top:1px dashed #a7b6ca;color:#425574;font-size:15px}#uploadHint{overflow-wrap:anywhere}#browse{flex:none;color:#234983;padding:5px 10px}
+</style>
+</head>
+<!-- The controls select a held-out case, model and training epoch. -->
+<body>
+<header><div class="wrap flex">
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AUPP <span class="course">AIN 320 &nbsp; / &nbsp; Computer Vision</span></div>
+<div class="switch" id="modes"><button id="recorded" aria-pressed="true">Recorded results</button><button id="live" aria-pressed="false">Live inference</button></div>
+</div></header>
+<main class="wrap">
+<div class="flex intro"><div><h1>Chest X-ray classification</h1><p>Cross-dataset generalization for tuberculosis detection</p></div>
+<button id="compare" aria-pressed="false">Compare all models</button></div>
+<div id="presets" aria-label="Report examples"></div>
+<div id="notice" role="status">Loading verified results…</div>
+<section class="grid">
+<article class="imageCard">
+<div class="picker"><label>Dataset<select id="site" aria-label="Dataset"></select></label><label>Held-out image<select id="sample" aria-label="Held-out image"></select></label></div>
+<div id="uploadArea"><button id="browse" type="button">Upload image</button> <span id="uploadHint">or drop PNG / JPEG here · live backend · 16 MiB max</span><input id="file" type="file" accept="image/png,image/jpeg,.jpg,.jpeg,.png" hidden></div>
+<div class="film"><img id="scan" alt="Selected chest radiograph"><span id="missing" hidden>Image unavailable. Obtain the source dataset to view this case.</span></div>
+<div class="reference"><span>Reference label</span><strong id="reference"></strong></div>
+</article>
+<article class="output">
+<div class="controls"><h3 id="comparisonTitle" hidden>Model comparison</h3><label id="modelLabel">Trained model<select id="model">
+<option value="H">H · DenseNet-121 — TBX11K</option><option value="A">A · ResNet-18 — TBX11K</option><option selected value="B">B · DenseNet-121 — Pooled</option></select></label>
+<label>Epoch<span class="switch" id="epochs"><button aria-pressed="false" data-ep="1">1</button><button aria-pressed="true" data-ep="3">3</button></span></label></div>
+<div id="result" aria-live="polite"></div>
+</article></section>
+<footer class="flex"><span>Research prototype only. Not intended for clinical diagnosis.</span><span>Softmax scores are uncalibrated. External TB labels indicate TB-consistent findings.</span></footer>
+</main>
+<script>window.snapshot={"presets": ["tbx11k:health/h3464.png", "shenzhen:CHNCXR_0612_1", "montgomery:MCUCXR_0022_0", "shenzhen:CHNCXR_0391_1"], "samples": {"tbx11k:health/h3464.png": 0, "shenzhen:CHNCXR_0612_1": 2, "montgomery:MCUCXR_0022_0": 0, "shenzhen:CHNCXR_0391_1": 2}, "metrics": {"H1": {"tbx11k": {"accuracy": 0.9725363489499192, "specificity": 0.9767441860465116, "auroc": 0.9889758497316636, "n": 1238.0}, "shenzhen": {"accuracy": 0.6666666666666666, "specificity": 0.5538461538461539, "auroc": 0.7880597014925373, "n": 132.0}, "montgomery": {"accuracy": 0.6785714285714286, "specificity": 0.5625, "auroc": 0.6822916666666666, "n": 28.0}}, "H3": {"tbx11k": {"accuracy": 0.9741518578352181, "specificity": 0.9776386404293381, "auroc": 0.9965787119856887, "n": 1238.0}, "shenzhen": {"accuracy": 0.7196969696969697, "specificity": 0.49230769230769234, "auroc": 0.8663605051664753, "n": 132.0}, "montgomery": {"accuracy": 0.6071428571428571, "specificity": 0.625, "auroc": 0.6614583333333334, "n": 28.0}}, "A1": {"tbx11k": {"accuracy": 0.9668820678513732, "specificity": 0.9847942754919499, "auroc": 0.981067382230173, "n": 1238.0}, "shenzhen": {"accuracy": 0.5984848484848485, "specificity": 0.7538461538461538, "auroc": 0.6661308840413318, "n": 132.0}, "montgomery": {"accuracy": 0.4642857142857143, "specificity": 0.8125, "auroc": 0.6145833333333334, "n": 28.0}}, "A3": {"tbx11k": {"accuracy": 0.9717285945072698, "specificity": 0.9731663685152058, "auroc": 0.9969141323792486, "n": 1238.0}, "shenzhen": {"accuracy": 0.5303030303030303, "specificity": 0.046153846153846156, "auroc": 0.8025258323765786, "n": 132.0}, "montgomery": {"accuracy": 0.4642857142857143, "specificity": 0.625, "auroc": 0.4583333333333333, "n": 28.0}}, "B1": {"tbx11k": {"accuracy": 0.9781906300484653, "specificity": 0.9910554561717353, "auroc": 0.9860539654144306, "n": 1238.0}, "shenzhen": {"accuracy": 0.8939393939393939, "specificity": 0.8615384615384616, "auroc": 0.9324913892078072, "n": 132.0}, "montgomery": {"accuracy": 0.42857142857142855, "specificity": 0.0, "auroc": 0.6979166666666666, "n": 28.0}}, "B3": {"tbx11k": {"accuracy": 0.9749596122778675, "specificity": 0.9758497316636852, "auroc": 0.9851520572450805, "n": 1238.0}, "shenzhen": {"accuracy": 0.7196969696969697, "specificity": 0.49230769230769234, "auroc": 0.9109070034443169, "n": 132.0}, "montgomery": {"accuracy": 0.42857142857142855, "specificity": 0.0, "auroc": 0.765625, "n": 28.0}}}, "cuts": {"H1": 0.7812682332673001, "H3": 0.5085099540817847, "A1": 0.8794073949941104, "A3": 0.07543557904508168, "B1": 0.7582581821539949, "B3": 0.1535303517752153}, "results": {"tbx11k:health/h3464.png": {"H1": [0.9941894335842856, 0.0023718232448138904, 0.0034387431709004854], "H3": [0.9903044284049679, 0.0004169783192932839, 0.009278593275738819], "A1": [0.9988391916479522, 0.00042517085032232595, 0.0007356375017254767], "A3": [0.9998254352953241, 3.0110661768408066e-05, 0.00014445404290757528], "B1": [0.8470465863166634, 0.00964545647736168, 0.14330795720597492], "B3": [0.9872505386890794, 0.004264903628518401, 0.008484557682402097]}, "shenzhen:CHNCXR_0612_1": {"H1": [0.0027423558768027646, 0.00032279291444899235, 0.9969348512087481], "H3": [0.007045055496626561, 0.0008722522786956607, 0.9920826922246777], "A1": [0.00836988790550598, 0.008680330857875172, 0.9829497812366188], "A3": [0.007946879628751473, 0.0034960568703489873, 0.9885570635008997], "B1": [0.001740413056190322, 0.00038259097138236266, 0.9978769959724273], "B3": [0.02851673315190803, 5.13215811047339e-08, 0.9714832155265108]}, "montgomery:MCUCXR_0022_0": {"H1": [0.0009488557105477177, 0.0009943716209819915, 0.9980567726684701], "H3": [0.01412591584331936, 0.04814580380854801, 0.9377282803481326], "A1": [0.0059419940713266225, 0.004906867076823173, 0.9891511388518501], "A3": [0.03287533108693968, 0.21825594305452697, 0.7488687258585334], "B1": [0.0054806791537074925, 0.0027731872466818333, 0.9917461335996106], "B3": [0.09344971672193066, 2.6286335687721572e-11, 0.9065502832517831]}, "shenzhen:CHNCXR_0391_1": {"H1": [0.0044574318052017425, 0.24205493950025367, 0.7534876286945446], "H3": [0.006835063337971651, 0.2970612589129282, 0.6961036777491001], "A1": [0.0044615559033689585, 0.9890746997516693, 0.006463744344961837], "A3": [0.005427290704128774, 0.8308555332478956, 0.16371717604797564], "B1": [0.039599281889555464, 0.8832574243534859, 0.07714329375695868], "B3": [0.8816981927641689, 1.2785775472216296e-05, 0.11828902146035877]}}, "images": {"tbx11k:health/h3464.png": "data:,", "shenzhen:CHNCXR_0612_1": "data:,", "montgomery:MCUCXR_0022_0": "data:,", "shenzhen:CHNCXR_0391_1": "data:,"}};
+"use strict";
+const el = id => document.getElementById(id);
+const sites = {tbx11k:"TBX11K", shenzhen:"Shenzhen", montgomery:"Montgomery"};
+const classes = ["Healthy", "Sick non-TB", "TB"];
+const names = {H:"H · DenseNet-121", A:"A · ResNet-18", B:"B · Pooled DenseNet-121"};
+// The offline page supplies the same recorded scores as the server.
+const offline = window.snapshot;
+let catalog, sid, epoch = "3", mode = "recorded", comparing = false, request = 0;
+let lastSelection = null;
+let uploaded = null, preview = null;
+const pct = x => (100*x).toFixed(2)+"%";
+const fmt = x => x.toFixed(4);
+const imageURL = id => offline ? offline.images[id] : "/image?id=" + encodeURIComponent(id);
+const binary = positive => positive ? "TB" : "Non-TB";
+
+// Only the local server can run a new prediction on image bytes.
+async function get(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Unavailable");
+  return response.json();
+}
+
+function showMode() {
+  for (const id of ["recorded","live"]) el(id).setAttribute("aria-pressed", mode === id);
+  for (const button of el("epochs").children) button.setAttribute("aria-pressed",epoch === button.dataset.ep);
+  el("compare").setAttribute("aria-pressed",comparing);
+  el("compare").textContent = comparing ? "Single model" : "Compare all models";
+  el("model").disabled = comparing;
+  el("modelLabel").hidden = comparing;
+  el("comparisonTitle").hidden = !comparing;
+  el("epochs").parentElement.style.marginLeft = comparing ? "auto" : "";
+}
+
+function selectSample(id) {
+  if (uploaded) mode = "recorded";
+  uploaded = null;
+  if (preview) URL.revokeObjectURL(preview);
+  preview = null;
+  el("uploadHint").textContent = offline ? "Uploads require the live backend" : "or drop PNG / JPEG here · live backend · 16 MiB max";
+  el("recorded").disabled = el("compare").disabled = false;
+  sid = id;
+  const site = sid.split(":")[0];
+  el("site").value = site;
+  const sample = el("sample");
+  if (sample.dataset.site !== site) {
+    sample.dataset.site = site;
+    sample.replaceChildren(...Object.keys(catalog.samples).filter(i => i.startsWith(site+":")).map(i => new Option(i.split(":")[1], i)));
+  }
+  sample.value = id;
+  const ref = catalog.samples[id];
+  el("reference").textContent = site === "tbx11k" ? classes[ref] : ref === 2 ? "TB-consistent" : "Normal (Healthy proxy)";
+  el("scan").hidden = true;
+  el("missing").hidden = true;
+  el("scan").src = imageURL(id);
+  el("scan").alt = sites[site] + " radiograph " + id;
+  for (const button of el("presets").children) button.setAttribute("aria-pressed",button.dataset.id === id);
+  render();
+}
+
+function details(key, scores) {
+  const score = scores[2], cut = catalog.cuts[key], positive = score >= cut;
+  const correct = positive === (catalog.samples[sid] === 2);
+  const winner = scores.indexOf(Math.max(...scores));
+  const label = (correct ? "True " : "False ") + (positive ? "positive" : "negative");
+  const bars = scores.map((x,i) => `<div class="classRow ${i === winner ? "winner" : ""}">
+    <span>${classes[i]}</span><div class="track"><span style="width:${100*x}%"></span></div><b title="${x}">${pct(x)}</b></div>`).join("");
+  return `<div class="decision"><div><div class="eyebrow">Binary prediction</div><h2>${binary(positive)}</h2></div>
+    ${uploaded ? "" : `<span class="outcome ${correct?"good":"bad"}">${correct?"✓":"×"} &nbsp;${label}</span>`}</div>
+    <div class="barLabel"><span>TB score &nbsp;<b title="${score}">${pct(score)}</b></span>
+    <span>Frozen threshold &nbsp;<b title="${cut}">${pct(cut)}</b></span></div>
+    <div class="scale"><span style="width:${100*score}%"></span><i class="cut" style="left:${100*cut}%"></i></div>
+    <div class="flex ends"><span>0%</span><span>100%</span></div>
+    <p class="rule">The TB score is ${positive?"at or above":"below"} the validation threshold.</p>
+    <div class="classes"><h3>Three-class softmax scores</h3>${bars}
+    <div class="argmax">Argmax prediction <strong>${classes[winner]}</strong></div></div>`;
+}
+
+function comparison(keys, results) {
+  const site = el("site").value;
+  const decisions = keys.map(k => {
+    const score = results[k].scores[2], cut = catalog.cuts[k], pos = score >= cut;
+    const correct = pos === (catalog.samples[sid] === 2);
+    return `<tr><td>${names[k[0]]}</td><td title="${score}">${pct(score)}</td><td title="${cut}">${pct(cut)}</td>
+      <td><span class="outcome ${correct?"good":"bad"}">${correct?"✓":"×"} ${binary(pos)}</span></td></tr>`;
+  }).join("");
+  const metrics = keys.map(k => {
+    const m = catalog.metrics[k][site];
+    return `<tr><td>${names[k[0]]}</td><td>${(m.accuracy*100).toFixed(2)}%</td><td>${(m.specificity*100).toFixed(2)}%</td><td>${fmt(m.auroc)}</td></tr>`;
+  }).join("");
+  return `<h3>Same image · Epoch ${epoch}</h3>
+    <table><thead><tr><th>Model</th><th>TB score</th><th>Threshold</th><th>Prediction</th></tr></thead><tbody>${decisions}</tbody></table>
+    <h3>Recorded cohort results · ${sites[site]} (n = ${catalog.metrics[keys[0]][site].n})</h3>
+    <table><thead><tr><th>Model</th><th>Accuracy</th><th>Specificity</th><th>AUROC</th></tr></thead><tbody>${metrics}</tbody></table>
+    <p class="note">H and A trained on TBX11K. B also trained on other images from Shenzhen and Montgomery.</p>`;
+}
+
+async function render() {
+  const selection = [uploaded || sid, mode, epoch, comparing ? "all" : el("model").value];
+  if (lastSelection && selection.every((value,i) => value === lastSelection[i])) return;
+  lastSelection = selection;
+  const token = ++request;
+  showMode();
+  const keys = (comparing ? ["H","A","B"] : [el("model").value]).map(m => m+epoch);
+  const query = "?id="+encodeURIComponent(sid);
+  el("notice").textContent = "";
+  el("result").textContent = mode === "live" ? "Running live inference on CPU…" : "Loading recorded results…";
+  try {
+    if (mode === "live") {
+      await new Promise(resolve => setTimeout(resolve, 60));
+      if (token !== request) return;
+    }
+    let data;
+    if (uploaded) {
+      const response = await fetch("/upload?model="+keys[0], {method:"POST", body:uploaded});
+      if (!response.ok) throw new Error(response.status === 400 || response.status === 413
+        ? "Choose a valid single-frame PNG or JPEG under 16 MiB and at most 20 megapixels."
+        : "Upload inference unavailable. Retry Live inference or select a preset.");
+      data = await response.json();
+    } else if (mode === "live") {
+      try {
+        data = await get("/live"+query+"&models="+keys.join(","));
+      } catch {
+        if (token !== request) return;
+        lastSelection = null;
+        mode = "recorded";
+        showMode();
+        el("notice").textContent = "Live inference unavailable. Showing recorded results for this image.";
+      }
+    }
+    if (!data) {
+      const saved = offline ? offline.results[sid] : await get("/recorded"+query);
+      data = Object.fromEntries(keys.map(k => [k,{scores:saved[k]}]));
+    }
+    if (token !== request) return;
+    const runtime = mode === "live" ? Math.round(keys.reduce((sum,k) => sum+data[k].ms,0))+" ms · CPU forward" : "Matched holdout";
+    const source = mode === "live" ? "Live inference" : offline ? "Recorded results · Offline" : "Recorded results";
+    el("result").innerHTML = `<div class="meta"><span class="source">${source}</span><span>${runtime}</span></div>` +
+      (comparing ? comparison(keys,data) : details(keys[0],data[keys[0]].scores));
+  } catch (error) {
+    if (token === request) lastSelection = null;
+    if (token === request) el("result").textContent = uploaded ? (error.message || "Live backend unavailable") : "Results unavailable. Open Offline.html for the four saved examples.";
+  }
+}
+
+async function start() {
+  const fileInput = el("file");
+  function upload(file) {
+    if (!file || offline) return;
+    if (!file.size || file.size > 16*1024*1024 || !/\.(png|jpe?g)$/i.test(file.name)) {
+      el("notice").textContent = "Choose a PNG or JPEG up to 16 MiB.";
+      return;
+    }
+    if (preview) URL.revokeObjectURL(preview);
+    uploaded = file;
+    preview = URL.createObjectURL(file);
+    mode = "live";
+    comparing = false;
+    el("site").selectedIndex = el("sample").selectedIndex = -1;
+    el("recorded").disabled = el("compare").disabled = true;
+    el("reference").textContent = "Unlabeled upload";
+    el("uploadHint").textContent = file.name;
+    el("scan").hidden = el("missing").hidden = true;
+    el("scan").alt = "Uploaded radiograph";
+    el("scan").src = preview;
+    for (const button of el("presets").children) button.setAttribute("aria-pressed","false");
+    render();
+  }
+  el("browse").disabled = !!offline;
+  el("browse").onclick = () => fileInput.click();
+  fileInput.onchange = () => {upload(fileInput.files[0]); fileInput.value = "";};
+  document.addEventListener("dragover", event => event.preventDefault());
+  document.addEventListener("drop", event => {
+    event.preventDefault();
+    if (event.target.closest(".imageCard")) upload(event.dataTransfer.files[0]);
+  });
+  catalog = offline || await get("/catalog");
+  for (const [key,name] of Object.entries(sites)) el("site").add(new Option(name,key));
+  el("scan").onload = () => {el("scan").hidden = false;};
+  el("scan").onerror = () => {el("missing").hidden = false;};
+  el("site").onchange = () => selectSample(Object.keys(catalog.samples).find(s => s.startsWith(el("site").value+":")));
+  el("sample").onchange = () => selectSample(el("sample").value);
+  el("model").onchange = render;
+  el("compare").onclick = () => {comparing = !comparing; render();};
+  el("live").disabled = !!offline;
+  for (const id of ["recorded","live"]) el(id).onclick = () => {mode=id; render();};
+  for (const button of el("epochs").children) button.onclick = () => {epoch=button.dataset.ep; render();};
+  const labels = ["Healthy","TB-consistent","Normal","TB-consistent"];
+  catalog.presets.forEach((id,i) => {
+    const button = document.createElement("button");
+    button.dataset.id = id;
+    button.innerHTML = `<img alt=""><span>${sites[id.split(":")[0]]}<small>Case ${i+1} · ${labels[i]}</small></span>`;
+    button.firstChild.src = imageURL(id);
+    button.firstChild.onerror = () => {button.firstChild.hidden = true;};
+    button.onclick = () => selectSample(id);
+    el("presets").append(button);
+  });
+  selectSample(catalog.presets[0]);
+}
+start().catch(() => {el("notice").textContent = "Could not reach the demo server. Open Offline.html for recorded examples.";});
+
+</script>
+</body></html>
